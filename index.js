@@ -16,7 +16,16 @@ const HEADLINE = `${PREFIX} ${PKG.name} - ${PKG.description}`;
 const BASE = [ROOT_PREFIX, HEADLINE, PREFIX];
 const CHECK_VERSION = key => (key==='version') ? 'v': '';
 const CHECK_LABEL = key => (ARGS[key].trim) ? ARGS[key] : key;
-const FIELD = key => `${PREFIX} @${CHECK_LABEL(key)} ${CHECK_VERSION(key)}${PKG[key]}`;
+const FIELD_VALUE = key => {
+  const value = PKG[key];
+  if (key !== 'author' || typeof value !== 'object') return value;
+  return [
+    value.name,
+    value.email && `<${value.email}>`,
+    value.url && `(${value.url})`
+  ].filter(Boolean).join(' ');
+};
+const FIELD = key => `${PREFIX} @${CHECK_LABEL(key)} ${CHECK_VERSION(key)}${FIELD_VALUE(key)}`;
 const MATCH = key => PKG[key];
 const EXTRA = () => Object.keys(ARGS).slice(1).filter(MATCH).map(FIELD);
 const EOL = [`${TAB}*/`, ''];
